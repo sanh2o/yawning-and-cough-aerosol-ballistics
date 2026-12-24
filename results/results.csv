@@ -1,0 +1,7 @@
+label,d_um,fall_sec,fall_min
+"Fine aerosol (2 µm)",2,14114.68,235.24
+"Small aerosol (5 µm)",5,2258.35,37.64
+"Medium mist (10 µm)",10,564.59,9.41
+"Large mist (30 µm)",30,62.73,1.05
+"Spray drop (100 µm)",100,5.65,0.09
+"Heavy drop (200 µm)",200,1.41,0.02

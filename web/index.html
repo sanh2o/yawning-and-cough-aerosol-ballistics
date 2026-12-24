@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Wells Droplet Fall-vs-Evap Physics</title>
+<meta name="description" content="How long does a 5 µm sneeze aerosol float in a quiet room — vs. a heavy 100 µm spit droplet?">
+<meta property="og:title" content="Wells Droplet Fall-vs-Evap Physics">
+<meta property="og:description" content="How long does a 5 µm sneeze aerosol float in a quiet room — vs. a heavy 100 µm spit droplet?">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #442 · Strange medicine, senses, sleep &amp; human oddities · HospitalSim · GLOBAL · US · IN · JP</div>
+  <h1>How long does a 5 µm sneeze aerosol float in a quiet room — vs. a heavy 100 µm spit droplet?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters…</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Still-air settling time from 1.7 m mouth height (minutes, log-like comparison)</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Shrinking a droplet by 20× makes it float 400× longer — the entire physics behind indoor ventilation!</p>
+</div>
+<div class="card panel" style="margin:16px 0">
+  <div class="sec-h"><h3 style="margin:0">Stokes fall times from 1.7 m (still indoor air)</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="grid g2" style="margin:16px 0">
+  <div class="callout teal" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px">Ponder &amp; Commentate</div>
+    <p>For a century, medicine drew a crisp line between &#x27;droplets&#x27; (which fall quickly within 2 metres) and &#x27;airborne aerosols&#x27;. Stokes&#x27; Law says there is NO cliff — just a ruthless d² timer.</p><p>In dry air, 30 µm droplets evaporate mid-flight into tiny nuclei that suddenly float for half an hour. Two metres only rescues you from cannonballs, not fog.</p>
+  </div>
+  <div class="callout" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px;color:#8a6115">Make It Useful · Rule of Thumb</div>
+    <ul style='margin:0;padding-left:18px'><li>Outdoor breezes and open cross-windows dilute floating 5 µm fog infinitely better than Plexiglas dividers alone.</li><li>HEPA filters and MERV-13 HVAC target the exact 1–10 µm floaters that gravity refuses to clear.</li></ul>
+  </div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { fallMinutes, fallSeconds } from './js/model.js';
+renderChrome({"brandMain": "v_s ∝ d²", "brandSub": "Cough Aerosol Ballistics", "repo": "https://github.com/sanh2o/yawning-and-cough-aerosol-ballistics", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "home", "footerHtml": "<span>Open-data &amp; first-principles audit</span><span>MIT License</span>"});
+const data = await (await fetch('./data/study.json')).json();
+const rows = data.diameters.map(x => ({ ...x, min: fallMinutes(x.d_um, data.height_m), sec: fallSeconds(x.d_um, data.height_m) }));
+document.getElementById('thesis').innerHTML = `Gravity crushes large spit droplets fast (<strong>${fmt.n(rows[4].sec, 1)} s</strong> for 100 µm) — yet shrinking diameter by 20× makes a <strong>5 µm aerosol</strong> float <strong>400× longer (${fmt.n(rows[1].min, 0)} minutes!)</strong> in still indoor air.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi bad"><b>${fmt.n(rows[0].min / 60, 1)} h</b><span>2 µm float time</span></div><div class="kpi bad"><b>${fmt.n(rows[1].min, 0)} min</b><span>5 µm float time</span></div><div class="kpi warn"><b>${fmt.n(rows[2].min, 1)} min</b><span>10 µm float time</span></div><div class="kpi good"><b>${fmt.n(rows[4].sec, 1)} s</b><span>100 µm drop time</span></div>`;
+const W = 680, H = 210, sx = scale(0, 2.6, 200, W - 70);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+rows.forEach((r, i) => { const y = 12 + i * 32; const lv = Math.max(0.05, Math.log10(Math.max(1, r.min * 60)) - 0.1); text(g, 192, y + 16, r.name, { 'text-anchor': 'end', 'font-size': 10 }); const b = svg('rect', { x: 200, y: y + 2, width: Math.max(3, sx(Math.min(2.6, lv - 0.1)) - 200), height: 21, rx: 3, fill: r.min >= 5 ? COL.terra : r.min >= 0.5 ? COL.ochre : COL.sage }, g); text(g, sx(Math.min(2.6, lv - 0.1)) + 6, y + 16, r.min >= 1 ? `${fmt.n(r.min, 1)} min` : `${fmt.n(r.sec, 1)} s`, { class: 'lbl' }); hover(b, `<b>${r.name}</b><br>${fmt.n(r.sec, 1)} s (${fmt.n(r.min, 2)} min)`); });
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Droplet Size</th><th class="n">d (µm)</th><th class="n">Fall (sec)</th><th class="n">Fall (min)</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r.name}</td><td class="n">${r.d_um}</td><td class="n">${fmt.n(r.sec, 1)}</td><td class="n">${fmt.n(r.min, 2)}</td></tr>`).join('') + `</tbody>`;
+</script>
+</body></html>

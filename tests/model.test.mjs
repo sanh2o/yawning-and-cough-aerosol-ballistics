@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { stokesSpeedMs, fallMinutes, fallSeconds } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('doubling diameter quadruples Stokes speed', () => assert.ok(Math.abs(stokesSpeedMs(20) / stokesSpeedMs(10) - 4) < 1e-9));
+test('100 um droplet falls 1.7 m in ~5-6 s', () => { const s = fallSeconds(100, 1.7); assert.ok(s > 4.5 && s < 7); });
+test('5 um aerosol floats > 30 min', () => assert.ok(fallMinutes(5, 1.7) > 30));
+test('2 um aerosol floats > 3 hours', () => assert.ok(fallMinutes(2, 1.7) > 180));
+test('200 um drop hits floor in < 2 s', () => assert.ok(fallSeconds(200, 1.7) < 2));
+test('fall time drops strictly as diameter increases', () => assert.ok(fallSeconds(30) < fallSeconds(10) && fallSeconds(10) < fallSeconds(5)));
+test('height scales fall time linearly', () => assert.ok(Math.abs(fallSeconds(10, 3.4) / fallSeconds(10, 1.7) - 2) < 1e-9));
+test('20x smaller diameter floats 400x longer', () => assert.ok(Math.abs(fallSeconds(5) / fallSeconds(100) - 400) < 1e-6));
+test('10 um floats ~9-10 min', () => { const m = fallMinutes(10, 1.7); assert.ok(m > 8 && m < 12); });
+test('stokes speed strictly positive', () => assert.ok(stokesSpeedMs(1) > 0));
+test('diameters sorted ascending', () => { for (let i = 0; i < 5; i++) assert.ok(data.diameters[i].d_um < data.diameters[i + 1].d_um); });
+test('dataset has 6 droplet sizes', () => assert.equal(data.diameters.length, 6));
